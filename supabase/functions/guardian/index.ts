@@ -311,9 +311,13 @@ Deno.serve(async (req) => {
     }
 
     async function workshopConsented(id: string) {
-      const r = await admin.from("memberships").select("soul_id,workshop_ai_consent").eq("universe_id",id);
-      if(r.error) throw r.error;
-      return r.data.length===2 && r.data.every(m=>allowedUsers.has(m.soul_id)&&m.workshop_ai_consent===true) && r.data.some(m=>m.soul_id===user.id);
+      const d=await memberClient.from("workshop_discussions").select("owner_id,invited_id").eq("card_id",request.card_id).single();
+      if(d.error||!d.data)return false;
+      const ids=[d.data.owner_id,...(d.data.invited_id?[d.data.invited_id]:[])];
+      if(!ids.includes(user.id)||!ids.every(x=>allowedUsers.has(x)))return false;
+      const r=await admin.from("memberships").select("soul_id,workshop_ai_consent").eq("universe_id",id).in("soul_id",ids);
+      if(r.error)throw r.error;
+      return r.data.length===ids.length&&r.data.every(m=>m.workshop_ai_consent===true);
     }
 
     // =================================================
@@ -347,7 +351,7 @@ Deno.serve(async (req) => {
 
       if (!await bothConsented(universeId!)) {
         return reply({
-          error: "Необходимо согласие обеих душ",
+          error: "Необходимо согласие участников",
         }, 403);
       }
 
@@ -458,7 +462,7 @@ Deno.serve(async (req) => {
         !await workshopConsented(universeId!)
       ) {
         return reply({
-          error: "Необходимо согласие обеих душ",
+          error: "Необходимо согласие участников",
         }, 403);
       }
 
