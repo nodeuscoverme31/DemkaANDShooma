@@ -1,0 +1,1 @@
+alter table public.workshop_cards add column width integer not null default 210 check(width between 160 and 1200), add column height integer not null default 110 check(height between 90 and 1200); grant update(width,height) on public.workshop_cards to authenticated;
