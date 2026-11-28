@@ -1,0 +1,1 @@
+alter table public.workshop_cards add column priority text not null default 'normal' check(priority in ('low','normal','high')), add column archived_at timestamptz;
