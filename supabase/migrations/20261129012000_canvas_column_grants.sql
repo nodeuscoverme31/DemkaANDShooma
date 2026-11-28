@@ -1,0 +1,1 @@
+grant update(priority, archived_at) on public.workshop_cards to authenticated;
