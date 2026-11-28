@@ -310,6 +310,12 @@ Deno.serve(async (req) => {
         );
     }
 
+    async function workshopConsented(id: string) {
+      const r = await admin.from("memberships").select("soul_id,workshop_ai_consent").eq("universe_id",id);
+      if(r.error) throw r.error;
+      return r.data.length===2 && r.data.every(m=>allowedUsers.has(m.soul_id)&&m.workshop_ai_consent===true) && r.data.some(m=>m.soul_id===user.id);
+    }
+
     // =================================================
     // РЕЖИМ ОБЩЕГО ЧАТА
     // =================================================
@@ -449,8 +455,7 @@ Deno.serve(async (req) => {
       // согласие обоих на передачу общей информации.
 
       if (
-        members.data.length > 1 &&
-        !await bothConsented(universeId!)
+        !await workshopConsented(universeId!)
       ) {
         return reply({
           error: "Необходимо согласие обеих душ",
@@ -470,6 +475,10 @@ Deno.serve(async (req) => {
         }, 403);
       }
 
+      const history = await memberClient.from("workshop_messages").select("sender_id,author_type,content,mode").eq("card_id",request.card_id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(30);
+      if(history.error) throw history.error;
+      const discussion = [];
+      for(const m of history.data){const item={author:m.author_type==="guardian"?"Хранитель":m.sender_id===user.id?"Инициатор":"Другой участник",text:m.content,mode:m.mode};if(JSON.stringify([item,...discussion]).length>12000)break;discussion.unshift(item);}
       const question =
         typeof request.question === "string"
           ? request.question.slice(0, 2000)
@@ -504,6 +513,7 @@ Deno.serve(async (req) => {
           status: card.data.status,
         },
         question,
+        discussion,
         previous_answer: previousAnswer,
       });
     }
@@ -551,8 +561,7 @@ Deno.serve(async (req) => {
       }
 
       if (
-        members.data.length > 1 &&
-        !await bothConsented(universeId!)
+        !await workshopConsented(universeId!)
       ) {
         return reply({
           error: "Согласие отозвано",
@@ -640,8 +649,12 @@ Deno.serve(async (req) => {
       if (saved.error) throw saved.error;
     }
 
-    // Ответы Мастерской автоматически не сохраняются.
-    // Пользователь должен самостоятельно утвердить результат.
+    if(isWorkshop && universeId){
+      if(!await workshopConsented(universeId))return reply({error:"Согласие отозвано"},403);
+      const saved=await admin.from("workshop_messages").insert({card_id:request.card_id,sender_id:user.id,author_type:"guardian",content:answer,mode:request.mode});
+      if(saved.error)throw saved.error;
+    }
+    // Ответ сохраняется в обсуждении, но не меняет карточку.
 
     // =================================================
     // ВОЗВРАТ РЕЗУЛЬТАТА
