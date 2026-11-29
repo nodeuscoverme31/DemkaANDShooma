@@ -18,7 +18,7 @@ export async function loadAnatomicalSouls(souls,details=[]){const {H,pkg}=await 
  const {MeshSurfaceSampler}=await import("three/addons/math/MeshSurfaceSampler.js");
  const mesh=new T.Mesh(geo),sampler=new MeshSurfaceSampler(mesh).build(),v=new T.Vector3(),points=new Float32Array(22000*3);
  for(let j=0;j<22000;j++){sampler.sample(v);v.sub(center).multiplyScalar(factor);points.set([v.x,v.y-6,v.z],j*3)}
- const next=new T.BufferGeometry();next.setAttribute("position",new T.BufferAttribute(points,3));geo.dispose();mesh.material.dispose();results.push([s,next]);
+ const positions=Array.from(points);if(i===1){const top=box.max.y;for(let strand=0;strand<180;strand++){const a=Math.PI*.12+Math.random()*Math.PI*1.76;const length=10+Math.random()*13;for(let j=0;j<65;j++){const u=j/64;const angle=a+Math.sin(u*4+strand)*.09;const r=3.8+u*1.8;positions.push(Math.cos(angle)*r,27-length*u-1.7*Math.abs(Math.cos(a)), -Math.abs(Math.sin(angle))*r+1.1*Math.sin(u*5+strand)*u)}}}const next=new T.BufferGeometry();next.setAttribute("position",new T.Float32BufferAttribute(positions,3));const colors=[];const c1=new T.Color(i===0?0xffa33b:0x665cff),c2=new T.Color(i===0?0xffe9ae:0x9eeaff);for(let j=0;j<positions.length/3;j++){const c=c1.clone().lerp(c2,Math.random());colors.push(c.r,c.g,c.b)}next.setAttribute("color",new T.Float32BufferAttribute(colors,3));geo.dispose();mesh.material.dispose();results.push([s,next]);
  }
- for(const [s,next] of results){s.body.geometry.dispose();s.body.geometry=next;s.mat.size=.48}
+ for(const [s,next] of results){s.body.geometry.dispose();s.body.geometry=next;s.mat.size=.38;s.mat.color.set(0xffffff);s.mat.vertexColors=true;s.mat.needsUpdate=true}
 }
