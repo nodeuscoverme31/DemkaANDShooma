@@ -1,0 +1,23 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Шесть ключей души</title><style>body{margin:0;background:#090b20 url('souls-touch.png') center/cover fixed;color:#eee;font:17px system-ui}main{max-width:680px;margin:5vh auto;padding:24px;background:#10142aee;border:1px solid #8874aa;border-radius:24px}button,input{font:inherit;color:inherit;background:#242640;border:1px solid #8b78ae;border-radius:12px;padding:12px;margin:5px}button{cursor:pointer}a{color:#d7c0ff}small{color:#c5bad9}h1{color:#f4d399}progress{width:100%}</style><main><a href="world.html">← Вселенная</a><h1>Шесть ключей души</h1><div id="game">Загрузка…</div></main><script type="module">
+import {createClient} from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/+esm";
+const db=createClient("https://yqvujabqaivylggcmnos.supabase.co","sb_publishable_D3jgTzuu8iSOBKcXh5U7Jg_x6k2wWLy");
+const auth=await db.auth.getUser();if(!auth.data.user){location.replace("soul.html");throw Error("login required")}
+const root=document.getElementById("game"),key="six-keys-v1:"+auth.data.user.id;
+let state={step:0,number:null,answers:[]};try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&Number.isInteger(saved.step)&&saved.step>=0&&saved.step<=5&&Array.isArray(saved.answers))state=saved}catch{}
+const chapters=["Код рождения","Девять граней","Путь архетипов","Небесная карта","Пять стихий","Архитектура души"];
+const themes=["","Самостоятельность","Сотрудничество","Творчество","Порядок","Свобода","Забота","Исследование","Достижения","Смысл"];
+function reduce(n){while(n>9)n=String(n).split("").reduce((a,b)=>a+Number(b),0);return n}
+function add(tag,txt){const e=document.createElement(tag);e.textContent=txt;root.append(e);return e}
+function btn(txt,fn){const e=add("button",txt);e.onclick=fn;return e}
+function persist(){try{localStorage.setItem(key,JSON.stringify(state));return true}catch{add("p","Не удалось сохранить прогресс на устройстве.");return false}}
+function advance(value){state.answers.push(value);state.step++;persist();render()}
+function render(){root.replaceChildren();add("small","Глава I · Код рождения · экспериментальный эпизод");const p=add("progress","");p.max=5;p.value=state.step;
+if(state.step===0){add("h2","Первый ключ");add("p","Хранитель: дата рождения станет символическим ключом. Это игра, а не научное описание личности. Ты сам решаешь, что соответствует тебе.");const d=add("input","");d.type="date";d.max=new Date().toISOString().slice(0,10);d.setAttribute("aria-label","Дата рождения");btn("Открыть ключ",()=>{if(!d.value||!d.checkValidity())return;state.number=reduce(d.value.replaceAll("-","").split("").reduce((a,b)=>a+Number(b),0));state.step=1;persist();render()});}
+else if(state.step===1){add("h2","Твой ключ: "+state.number);add("p","Символическая тема — "+themes[state.number]+". Насколько она близка тебе?");for(const x of ["Очень близка","Отчасти","Не про меня","Хочу разобраться"])btn(x,()=>advance(x))}
+else if(state.step===2){add("h2","За пределами символов");add("p","Что тебе действительно хотелось бы исследовать?");for(const x of ["Новые места","Творчество","Знания","Медитация и осознанность","Отношения","Природа","Другое"])btn(x,()=>advance(x))}
+else if(state.step===3){add("h2","Загадка другой души");add("p","Как думаешь, что выбрал бы партнёр? Это пока личная догадка, не раскрытие его ответа.");for(const x of ["Новые места","Творчество","Знания","Медитация и осознанность","Отношения","Природа","Не знаю"])btn(x,()=>advance(x))}
+else if(state.step===4){add("h2","Первое открытие");add("p","Твой выбранный интерес: "+state.answers[1]+". Хочешь вернуться к этой теме позже?");btn("Да",()=>advance("yes"));btn("Пока нет",()=>advance("no"))}
+else{add("h2","Первый эпизод завершён");add("p","Ты открыл символическую тему и выбрал реальный интерес. Следующие эпизоды и совместное раскрытие ещё разрабатываются.");}
+add("small","Прогресс хранится только в этом браузере. Дата рождения не сохраняется. Ответы не отправляются партнёру или ИИ.");add("h3","Путь исследования");chapters.forEach((c,i)=>add("p",(i===0?"◈ ":"◇ ")+c+(i?" — ещё не реализовано":"")));btn("Начать эпизод заново",()=>{if(confirm("Сбросить локальный прогресс?")){state={step:0,number:null,answers:[]};persist();render()}})}
+render();
+</script></html>
