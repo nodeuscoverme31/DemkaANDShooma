@@ -1,0 +1,5 @@
+# Архитектура
+Текущий стек: статический GitHub Pages (HTML/JS), Three.js, Supabase Auth/Postgres/RLS/Edge Functions, OpenAI через серверную функцию guardian. Без отдельного сервера приложения.
+soul.html — авторизация и профиль; world.html — Вселенная; messenger.js — общий чат; workshop.html и workshop-discussion.js — карта задач, обсуждения и ТЗ; index.html — наследуемая анкета. Визуальный слой v40: souls-touch.png, полноэкранный шейдер, интерактивные объекты поверх. HumanForge и фотоэксперимент отложены.
+Данные: souls, universes, memberships, shared_interests, chat_messages, guardian_usage, workshop_cards, workshop_links, workshop_discussions, workshop_messages, workshop_specifications. Проверять живую схему и политики перед изменениями.
+Планируемый модуль квестов: общий движок эпизодов, версионированные детерминированные расчёты, адаптивные вопросы Хранителя, приватный прогресс, явное раскрытие, подтверждённые открытия. Схема/API ещё не утверждены. Не создавать шесть независимых движков.
