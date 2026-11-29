@@ -1,0 +1,3 @@
+export function reduce(n){while(n>9&&![11,22,33].includes(n))n=String(n).split("").reduce((a,b)=>a+Number(b),0);return n}
+export function birthNumbers(date){const [y,m,d]=date.split("-").map(Number);return {path:reduce(reduce(y)+reduce(m)+reduce(d)),day:reduce(d)}}
+export function nameNumbers(name,yVowel=false){const normalized=name.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();if(!/^[A-Z \-']+$/.test(normalized))throw Error("Введи имя латиницей");const letters=normalized.replace(/[^A-Z]/g,"");if(!letters)throw Error("Введи имя");const sum=s=>[...s].reduce((a,c)=>a+(c.charCodeAt(0)-65)%9+1,0);const vowels=[...letters].filter(c=>(yVowel?"AEIOUY":"AEIOU").includes(c)).join("");return {expression:reduce(sum(letters)),urge:vowels?reduce(sum(vowels)):null}}
