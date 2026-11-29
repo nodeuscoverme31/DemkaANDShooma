@@ -269,13 +269,14 @@ Deno.serve(async (req) => {
     const isChat = request.action === "chat";
 
     const isWorkshop = request.action === "workshop";
+    const isQuest = request.action === "quest";
 
     const isTest =
       !isChat &&
-      !isWorkshop &&
+      !isWorkshop && !isQuest &&
       request.message === "guardian-test";
 
-    if (!isTest && !isChat && !isWorkshop) {
+    if (!isTest && !isChat && !isWorkshop && !isQuest) {
       return reply({ error: "Unknown action" }, 400);
     }
 
@@ -526,6 +527,16 @@ Deno.serve(async (req) => {
     // СЕРВЕРНЫЙ КОНТРОЛЬ РАСХОДОВ
     // =================================================
 
+    if(isQuest){
+      if(request.consent!==true || request.quest!=="birth-v2")return reply({error:"Необходимо согласие"},400);
+      const q=await memberClient.from("quest_progress").select("state").eq("soul_id",user.id).eq("quest","birth-v2").maybeSingle();
+      if(q.error||!q.data)return reply({error:"Сначала сохрани игровой прогресс"},400);
+      const st=q.data.state;
+      const context=JSON.stringify({step:st.step,artifacts:st.artifacts,answers:st.answers,question:typeof request.question==="string"?request.question.slice(0,1000):""});
+      if(context.length>12000)return reply({error:"Контекст слишком большой"},400);
+      instructions+="\nТы проводник первого квеста Код рождения. Числа являются символами, не доказательством черт личности. Дай короткую атмосферную реплику, один уточняющий вопрос и предложи одно добровольное практическое задание. Не делай выводов о партнёре. Не запрашивай идентификаторы или чувствительные данные.";
+      input=context;
+    }
     const quota = await admin.rpc(
       "guardian_reserve_request",
       { p_soul_id: user.id },
@@ -590,7 +601,7 @@ Deno.serve(async (req) => {
           store: false,
           max_output_tokens: isTest
             ? 256
-            : isWorkshop
+            : isQuest ? 900 : isWorkshop
             ? 2500
             : 1500,
           instructions,
@@ -666,7 +677,7 @@ Deno.serve(async (req) => {
 
     return reply({
       success: true,
-      action: isWorkshop
+      action: isQuest ? "quest" : isWorkshop
         ? "workshop"
         : isChat
         ? "chat"
