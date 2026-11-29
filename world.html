@@ -14,18 +14,16 @@ function soul(x,color,title,desc,female){const g=new T.Group();g.position.set(x,
 const own=soul(-28,0xffcb80,"Золотая душа","Индивидуальный образ души.",false);const other=soul(28,0x83caff,"Голубая душа","Индивидуальный образ души.",true);
 const motes=[];
 const portraitLoader=new T.TextureLoader();
-const loadPortrait=url=>new Promise((resolve,reject)=>portraitLoader.load(url,resolve,undefined,reject));
 let cosmicBackdrop=null;
-Promise.all([loadPortrait("soul-male.png"),loadPortrait("soul-female.png")]).then(([male,female])=>{
- male.colorSpace=female.colorSpace=T.SRGBColorSpace;
- const material=new T.ShaderMaterial({depthWrite:false,depthTest:false,uniforms:{male:{value:male},female:{value:female},aspect:{value:innerWidth/innerHeight},ratios:{value:new T.Vector2(male.image.width/male.image.height,female.image.width/female.image.height)},time:{value:0}},vertexShader:`varying vec2 p;void main(){p=uv;gl_Position=vec4(position.xy,0.9999,1.);}`,fragmentShader:`
- uniform sampler2D male,female;uniform float aspect,time;uniform vec2 ratios;varying vec2 p;
- vec2 cover(vec2 q,float r,float panelAspect){vec2 scale=vec2(min(1.,panelAspect/r),min(1.,r/panelAspect));return (q-.5)*scale+.5;}
- void main(){float overlap=.18;float width=.5+overlap;vec2 l=cover(vec2(p.x/width,p.y),ratios.x,aspect*width);vec2 r=cover(vec2((p.x-(1.-width))/width,p.y),ratios.y,aspect*width);l.x=1.-l.x;vec3 a=texture2D(male,clamp(l,0.,1.)).rgb;vec3 b=texture2D(female,clamp(r,0.,1.)).rgb;float mixWeight=smoothstep(.32,.68,p.x);vec3 c=mix(a,b,mixWeight);c*=1.+.025*sin(time*.65+p.x*6.);gl_FragColor=vec4(c,1.);
+portraitLoader.load("souls-touch.png",texture=>{
+ texture.colorSpace=T.SRGBColorSpace;
+ const material=new T.ShaderMaterial({depthWrite:false,depthTest:false,uniforms:{art:{value:texture},aspect:{value:innerWidth/innerHeight},ratio:{value:texture.image.width/texture.image.height},time:{value:0}},vertexShader:`varying vec2 p;void main(){p=uv;gl_Position=vec4(position.xy,.9999,1.);}`,fragmentShader:`
+ uniform sampler2D art;uniform float aspect,ratio,time;varying vec2 p;
+ void main(){vec2 scale=vec2(min(1.,aspect/ratio),min(1.,ratio/aspect));vec2 q=(p-.5)*scale+.5;vec3 c=texture2D(art,q).rgb;vec2 d=(q-vec2(.5,.5))*vec2(ratio,1.);float glow=exp(-dot(d,d)*220.);float pulse=.045+.035*sin(time*1.5);c+=vec3(1.,.65,.9)*glow*pulse;gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
  }`});
  cosmicBackdrop=new T.Mesh(new T.PlaneGeometry(2,2),material);cosmicBackdrop.frustumCulled=false;cosmicBackdrop.renderOrder=-10000;scene.add(cosmicBackdrop);for(const s of soulAnimations){s.body.visible=false;for(const child of s.g.children)if(child.isSprite)child.visible=false;}
-}).catch(e=>console.warn("Soul artwork fallback",e));
+},undefined,e=>console.warn("Soul artwork fallback",e));
 const items=[["Исследования",0,27,-6,0xbba0ff,"Открывайте новые стороны личности. Доступна первоначальная анкета."],["Приключения",0,-26,-6,0x75e3c2,"Идеи для совместного опыта: прогулка в новом месте, вечер вопросов, совместное изучение темы."],["Понимание",24,14,-6,0xf3a6d7,"Будущее пространство добровольного обсуждения. ИИ-медиатор ещё не подключён."],["Познание",-24,14,-6,0x85a9ff,"Выбирайте темы для совместного изучения."],["История",0,-4,-6,0xffd080,"Здесь будут появляться совместные воспоминания. Общее хранилище пока не подключено."]];
 const membership=await db.from("memberships").select("universe_id").eq("soul_id",auth.data.user.id).single();
 const universeId=membership.data?.universe_id;let shared=[];const commonWorlds=new Map();
