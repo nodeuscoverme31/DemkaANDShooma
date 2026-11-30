@@ -11,17 +11,19 @@ export function renderRoadmap(root,cards,openCard,states){
  el("h2","Текущий этап: 01. Наше пространство");
  el("p","Приёмка не завершена. Ближайший игровой рубеж — первое путешествие. Порядок квестов и путешествия требует согласования.");
  const nav=el("nav","",root,"roadNav"),panel=el("section","",root,"productTile");
+ nav.setAttribute("aria-label","Путь развития Вселенной");
+ nav.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:24px 0;position:relative";
  let selected=Number(root.dataset.roadmapPhase||0);
  if(!Number.isInteger(selected)||selected<0||selected>=phases.length)selected=0;
  function show(i){selected=i;root.dataset.roadmapPhase=String(i);panel.replaceChildren();[...nav.children].forEach((b,j)=>{b.classList.toggle("viewActive",i===j);b.setAttribute("aria-pressed",String(i===j))});
- const [name,goal,criteria,pattern]=phases[i];el("h2",name,panel);el("p",goal,panel);el("h3","Критерии завершения",panel);
+ const [name,goal,criteria,pattern]=phases[i];el("h2",name,panel);el("p",goal,panel);el("h3","Когда считаем этап достигнутым",panel);
  const list=el("ul","",panel,"roadCriteria");for(const c of criteria)el("li","Не подтверждено — "+c,list);
- el("p","Статусы карточек не являются доказательством приёмки этапа.",panel);
+ el("p","Подтверждение критериев ожидается.",panel);
  el("h3","Связанные карточки (предварительный подбор)",panel);
  const matched=cards.filter(c=>!c.archived_at&&new RegExp(pattern,"i").test(c.title));
  for(const c of matched){const b=el("button",c.title+" · "+(states[c.status]||c.status),panel,"roadCard");b.onclick=()=>openCard(c)}
  if(!matched.length)el("p","Нет связанных карточек.",panel);
  }
- phases.forEach((p,i)=>{const b=el("button",String(i+1).padStart(2,"0")+" · "+p[0],nav);b.onclick=()=>show(i)});show(selected);
+ phases.forEach((p,i)=>{const b=el("button","",nav);b.style.cssText="min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;border-radius:14px;background:radial-gradient(ellipse at top,#42345c,#1b1a2a)";const orb=el("span",String(i+1).padStart(2,"0"),b);orb.style.cssText="display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid #a38acb;background:#6e519255;font-size:18px";el("strong",p[0],b);const hint=el("small",i===0?"Текущий этап":p[1],b);hint.style.color="#c5b7df";b.onclick=()=>show(i)});show(selected);
  el("p","Критерии пока доступны только для чтения. Подтверждения и постоянные связи будут добавлены после согласования модели данных.");
 }
