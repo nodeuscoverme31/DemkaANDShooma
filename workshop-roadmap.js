@@ -11,8 +11,9 @@ export function renderRoadmap(root,cards,openCard,states){
  el("h2","Текущий этап: 01. Наше пространство");
  el("p","Приёмка не завершена. Ближайший игровой рубеж — первое путешествие. Порядок квестов и путешествия требует согласования.");
  const nav=el("nav","",root,"roadNav"),panel=el("section","",root,"productTile");
- let selected=0;
- function show(i){selected=i;panel.replaceChildren();[...nav.children].forEach((b,j)=>{b.classList.toggle("viewActive",i===j);b.setAttribute("aria-pressed",String(i===j))});
+ let selected=Number(root.dataset.roadmapPhase||0);
+ if(!Number.isInteger(selected)||selected<0||selected>=phases.length)selected=0;
+ function show(i){selected=i;root.dataset.roadmapPhase=String(i);panel.replaceChildren();[...nav.children].forEach((b,j)=>{b.classList.toggle("viewActive",i===j);b.setAttribute("aria-pressed",String(i===j))});
  const [name,goal,criteria,pattern]=phases[i];el("h2",name,panel);el("p",goal,panel);el("h3","Критерии завершения",panel);
  const list=el("ul","",panel,"roadCriteria");for(const c of criteria)el("li","Не подтверждено — "+c,list);
  el("p","Статусы карточек не являются доказательством приёмки этапа.",panel);
